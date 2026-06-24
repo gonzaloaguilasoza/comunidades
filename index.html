@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#324138">
+<title>Sistema Riman Mastermind — Guía diaria</title>
+<style>
+:root{
+  --gold:#B87A1A;
+  --gold-light:#FAEEDA;
+  --gold-dark:#412402;
+  --cta-red:#C0392B;
+  --cta-red-light:#FBEAE8;
+  --cta-red-dark:#7A2419;
+  --teal:#0F6E56;
+  --teal-light:#E1F5EE;
+  --teal-dark:#053D2E;
+  --purple:#534AB7;
+  --purple-light:#EEEDFE;
+  --purple-dark:#26215C;
+  --bg:#FAFAF8;
+  --card:#FFFFFF;
+  --border:#E5E3DC;
+  --text-primary:#1A1A18;
+  --text-secondary:#6B6A63;
+  --radius-md:8px;
+  --radius-lg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text-primary);
+  line-height:1.5;
+  padding-bottom:calc(60px + env(safe-area-inset-bottom));
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
+button, input, select, textarea{
+  font-family:inherit;
+  -webkit-tap-highlight-color:transparent;
+}
+.webview-warning{
+  background:#A32D2D;
+  color:#fff;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:13px;
+}
+.webview-warning-text{flex:1;min-width:200px;line-height:1.4}
+.webview-warning-close{
+  background:rgba(255,255,255,0.2);
+  border:1px solid rgba(255,255,255,0.4);
+  color:#fff;
+  border-radius:20px;
+  padding:6px 14px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.header{
+  background:#324138;
+  color:#fff;
+  padding:26px 24px;
+  padding-top:calc(26px + env(safe-area-inset-top));
+}
+.header-inner{
+  display:flex;
+  align-items:center;
+  max-width:680px;
+  margin:0 auto;
+}
+.header-logo{height:28px;flex-shrink:0;margin-right:20px}
+.header-divider{width:1px;height:34px;background:rgba(255,255,255,0.25);flex-shrink:0;margin-right:20px}
+.header-text{text-align:left;min-width:0;flex:1}
+.header-title{font-size:18px;font-weight:500;margin-bottom:3px;letter-spacing:0.04em;word-break:break-word}
+.header-sub{font-size:13px;color:#C7D2C5;line-height:1.4}
+.container{max-width:680px;margin:0 auto;padding:0 16px}
+.set-tracker{
+  display:flex;
+  gap:6px;
+  margin:20px 0;
+  overflow-x:auto;
+  padding-bottom:4px;
+}
+.set-step{
+  flex:1;
+  min-width:80px;
+  text-align:center;
+  padding:8px 4px;
+  border-radius:var(--radius-md);
+  font-size:11px;
+  font-weight:600;
+  background:var(--purple-light);
+  color:var(--purple-dark);
+  border:1px solid var(--purple);
+  white-space:nowrap;
+}
+.week-nav{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:20px;
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  padding:14px 0;
+  z-index:10;
+}
+.week-btn{
+  padding:12px 6px;
+  min-height:44px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--card);
+  text-align:center;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text-secondary);
+  transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.week-btn.active{
+  border-color:var(--gold);
+  background:var(--gold-light);
+  color:var(--gold-dark);
+}
+.week-panel{display:none}
+.week-panel.active{display:block}
+.day-nav{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  margin-bottom:20px;
+}
+.dnav{
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:10px 2px;
+  min-height:48px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  cursor:pointer;
+  background:var(--card);
+  transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.dnav.active{border-color:var(--purple);background:var(--purple-light)}
+.dnav.is-cta{border-color:var(--cta-red);background:var(--cta-red-light)}
+.dnav.is-cta.active{background:var(--cta-red-light);border-width:2px}
+.dnav.is-seg{border-color:var(--teal);background:var(--teal-light)}
+.dnav.is-seg.active{background:var(--teal-light);border-width:2px}
+.dnav-num{font-size:15px;font-weight:700;display:block;color:var(--text-primary)}
+.dnav-lbl{font-size:9px;display:block;margin-top:2px;color:var(--text-secondary);line-height:1.2}
+.dnav.is-cta .dnav-lbl{color:var(--cta-red-dark)}
+.dnav.is-seg .dnav-lbl{color:var(--teal-dark)}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  margin-bottom:20px;
+}
+.day-badge{font-size:12px;color:var(--text-secondary);margin-bottom:4px;font-weight:600}
+.aida-badge{font-size:11px;color:var(--purple-dark);background:var(--purple-light);display:inline-block;padding:4px 10px;border-radius:20px;margin-bottom:10px;font-weight:600}
+.day-title{font-size:19px;font-weight:700;margin-bottom:6px}
+.day-objetivo{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600}
+.tag-edu{background:var(--purple-light);color:var(--purple-dark)}
+.tag-cta{background:var(--gold-light);color:var(--gold-dark)}
+.tag-seg{background:var(--teal-light);color:var(--teal-dark)}
+.tag-pin{background:#FBEAF0;color:#72243E}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tip-box{background:var(--teal-light);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px}
+.tip-lbl{font-size:11px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.tip-txt{font-size:13px;color:var(--text-primary);line-height:1.6}
+.msg-wrap{margin-bottom:18px}
+.msg-label{font-size:12px;color:var(--text-secondary);margin-bottom:8px;font-weight:600}
+.placeholder-warn{font-size:12px;color:#854F0B;background:#FAEEDA;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-weight:600}
+.recurso-nota{font-size:12px;color:#085041;background:#E1F5EE;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.recurso-btn{display:inline-block;background:#1D9E75;color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.canal-badge{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:8px;letter-spacing:0.02em}
+.canal-comunidad{background:#E6F1FB;color:#0C447C}
+.canal-dm{background:#FBEAF0;color:#72243E}
+.canal-guion{background:#EEEDFE;color:#3C3489}
+.post-toggle-list{margin-bottom:8px}
+.post-toggle-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:13px 14px;
+  min-height:56px;
+  margin-bottom:8px;
+  cursor:pointer;
+  text-align:left;
+  font-family:inherit;
+  -webkit-tap-highlight-color:transparent;
+}
+.post-toggle-btn.open{border-color:var(--purple);background:var(--purple-light)}
+.post-toggle-btn.done{border-color:var(--teal)}
+.post-toggle-check{
+  width:24px;height:24px;
+  border-radius:50%;
+  border:2px solid var(--border);
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+  color:#fff;
+}
+.post-toggle-check.on{background:var(--teal);border-color:var(--teal)}
+.post-toggle-info{flex:1;min-width:0}
+.post-toggle-hora{font-size:11px;color:var(--text-secondary);font-weight:700;display:block}
+.post-toggle-label{font-size:14px;color:var(--text-primary);font-weight:600;display:block;margin-top:1px}
+.post-toggle-arrow{font-size:11px;color:var(--text-secondary);flex-shrink:0}
+.post-detail{
+  background:var(--card);
+  border:1.5px solid var(--purple);
+  border-top:none;
+  border-radius:0 0 var(--radius-md) var(--radius-md);
+  padding:14px;
+  margin-top:-12px;
+  margin-bottom:12px;
+}
+.post-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.post-done-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 16px;
+  min-height:44px;
+  border:1.5px solid var(--teal);
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  font-size:13px;
+  font-weight:700;
+  background:var(--teal-light);
+  color:var(--teal-dark);
+  -webkit-tap-highlight-color:transparent;
+}
+.msg-box{
+  background:#F5F4F0;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:16px;
+  font-size:14px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  word-break:break-word;
+  margin-bottom:8px;
+}
+.copy-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 16px;
+  min-height:44px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  background:var(--card);
+  color:var(--text-secondary);
+  transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.copy-btn:active{transform:scale(0.97)}
+.copy-btn.copied{background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal)}
+.cta-card{
+  border:2px solid var(--gold);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  background:var(--gold-light);
+  margin-top:16px;
+}
+.cta-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cta-divider2{border:none;border-top:1.5px dashed rgba(0,0,0,0.15);margin:18px 0}
+.cta-icon{width:32px;height:32px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0;font-weight:700}
+.cta-top-title{font-size:14px;font-weight:700;color:var(--gold-dark)}
+.cta-top-sub{font-size:12px;color:#633806;margin-top:1px}
+.cta-msg-box{
+  background:#fff;
+  border-radius:var(--radius-md);
+  padding:14px;
+  font-size:14px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  word-break:break-word;
+  border:1px solid #EF9F27;
+  margin-bottom:8px;
+}
+.cta-copy-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;min-height:44px;
+  border:1.5px solid var(--gold);border-radius:var(--radius-md);cursor:pointer;
+  font-size:13px;font-weight:600;background:#fff;color:var(--gold-dark);
+  -webkit-tap-highlight-color:transparent;
+}
+.cta-copy-btn.copied{background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal)}
+.cta-nota{font-size:12px;color:#633806;line-height:1.6;margin-top:10px;padding:10px 12px;background:#fff;border-radius:var(--radius-md)}
+.seg-card{
+  border:2px solid var(--teal);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  background:var(--teal-light);
+  margin-top:16px;
+}
+.seg-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.seg-icon{width:32px;height:32px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0;font-weight:700}
+.seg-top-title{font-size:14px;font-weight:700;color:var(--teal-dark)}
+.seg-msg-lbl{font-size:12px;font-weight:600;color:var(--teal-dark);margin-bottom:8px}
+.seg-msg-box{
+  background:#fff;border-radius:var(--radius-md);padding:14px;font-size:14px;
+  line-height:1.7;white-space:pre-wrap;word-break:break-word;border:1px solid var(--teal);margin-bottom:8px;
+}
+.seg-copy-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;min-height:44px;
+  border:1.5px solid var(--teal);border-radius:var(--radius-md);cursor:pointer;
+  font-size:13px;font-weight:600;background:#fff;color:var(--teal-dark);
+  -webkit-tap-highlight-color:transparent;
+}
+.seg-copy-btn.copied{background:var(--gold-light);color:var(--gold-dark);border-color:var(--gold)}
+.seg-msg-wrap{margin-bottom:14px}
+.tasks-list{list-style:none}
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);min-height:44px}
+.task-item:last-child{border-bottom:none}
+.chk{width:22px;height:22px;border:2px solid var(--border);border-radius:5px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.chk.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.task-txt{font-size:14px;line-height:1.5;cursor:pointer;padding:2px 0}
+.task-txt.done{color:var(--text-secondary);text-decoration:line-through}
+.formato-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.formato-pill{font-size:11px;padding:4px 10px;border-radius:20px;background:#F5F4F0;color:var(--text-secondary);border:1px solid var(--border)}
+.progress-wrap{margin-bottom:16px}
+.progress-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text-secondary)}
+.progress-track{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:6px;background:var(--teal);border-radius:4px;transition:width .3s}
+.footer-note{
+  text-align:center;
+  font-size:12px;
+  color:var(--text-secondary);
+  margin-top:30px;
+  padding:0 20px;
+  line-height:1.6;
+}
+.home-header{margin:20px 0 18px}
+.home-title{font-size:20px;font-weight:700;color:var(--text-primary)}
+.home-sub{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.recomendacion-texto{
+  font-size:12px;
+  color:var(--text-secondary);
+  line-height:1.5;
+  margin-top:10px;
+  padding-left:2px;
+  text-align:center;
+}
+.community-card{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  margin-bottom:12px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  transition:border-color .15s;
+}
+.community-card:active{transform:scale(0.98)}
+.community-card-info{flex:1;min-width:0}
+.community-card-name{font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:3px}
+.community-card-meta{font-size:12px;color:var(--text-secondary)}
+.community-card-pais{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 10px;
+  border-radius:20px;
+  background:var(--purple-light);
+  color:var(--purple-dark);
+  margin-right:6px;
+}
+.community-card-day{
+  font-size:13px;
+  font-weight:700;
+  color:#fff;
+  background:#324138;
+  border-radius:20px;
+  padding:6px 14px;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.community-card-delete{
+  background:none;
+  border:none;
+  color:var(--text-secondary);
+  font-size:18px;
+  cursor:pointer;
+  flex-shrink:0;
+  width:44px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:-10px;
+}
+.empty-state{
+  text-align:center;
+  padding:40px 20px;
+  color:var(--text-secondary);
+  font-size:14px;
+}
+.create-community-btn{
+  width:100%;
+  background:#324138;
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-lg);
+  padding:16px;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:8px;
+}
+.create-community-btn:active{transform:scale(0.98)}
+.create-form{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  margin-top:16px;
+}
+.form-title{font-size:16px;font-weight:700;margin-bottom:14px;color:var(--text-primary)}
+.form-label{font-size:12px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:6px;margin-top:14px}
+.form-input{
+  width:100%;
+  padding:12px 12px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-md);
+  font-size:16px;
+  font-family:inherit;
+  color:var(--text-primary);
+  background:#fff;
+  -webkit-appearance:none;
+  appearance:none;
+}
+select.form-input{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6A63' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:18px;
+  padding-right:38px;
+}
+input[type="date"].form-input{
+  -webkit-appearance:none;
+  appearance:none;
+  min-height:48px;
+}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.form-btn-cancel{
+  flex:1;
+  padding:12px;
+  border-radius:var(--radius-md);
+  border:1.5px solid var(--border);
+  background:#fff;
+  font-size:14px;
+  font-weight:700;
+  color:var(--text-secondary);
+  cursor:pointer;
+}
+.form-btn-save{
+  flex:2;
+  padding:12px;
+  border-radius:var(--radius-md);
+  border:none;
+  background:#324138;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.back-btn{
+  background:none;
+  border:none;
+  color:var(--text-secondary);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  padding:16px 0 8px;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.community-banner{
+  background:#324138;
+  color:#fff;
+  border-radius:var(--radius-lg);
+  padding:14px 18px;
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.community-banner-name{font-size:15px;font-weight:700}
+.community-banner-meta{font-size:12px;color:#C7D2C5;margin-top:2px}
+.community-banner-day{
+  background:rgba(255,255,255,0.15);
+  border-radius:20px;
+  padding:6px 14px;
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.confirm-modal-overlay{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  padding:20px;
+}
+.confirm-modal-box{
+  background:#fff;
+  border-radius:var(--radius-lg);
+  padding:24px 20px;
+  max-width:340px;
+  width:100%;
+}
+.confirm-modal-title{font-size:17px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+.confirm-modal-text{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:20px}
+.confirm-modal-actions{display:flex;gap:10px}
+.confirm-modal-delete{
+  flex:2;
+  padding:12px;
+  border-radius:var(--radius-md);
+  border:none;
+  background:#A32D2D;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+@media(max-width:380px){
+  .dnav-lbl{font-size:8px}
+  .day-title{font-size:17px}
+  .header{padding:20px 16px;padding-top:calc(20px + env(safe-area-inset-top))}
+  .header-logo{height:24px;margin-right:12px}
+  .header-divider{margin-right:12px}
+  .header-title{font-size:15px;letter-spacing:0.02em}
+  .header-sub{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+
+<div id="webview-warning" class="webview-warning" style="display:none">
+  <div class="webview-warning-text">
+    ⚠️ Estás abriendo esto desde WhatsApp u otra app. Para que tu progreso no se pierda, ábrelo directo en <strong>Chrome o Safari</strong>.
+  </div>
+  <button class="webview-warning-close" onclick="cerrarAvisoWebView()">Entendido ✕</button>
+</div>
+
+<div class="header">
+  <div class="header-inner">
+    <img src="data:image/png;base64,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" alt="Riman" class="header-logo"/>
+    <div class="header-divider"></div>
+    <div class="header-text">
+      <div class="header-title">SISTEMA DE COMUNIDADES</div>
+      <div class="header-sub">Sistema diario de contenido para tus comunidades</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div id="home-screen">
+    <div class="home-header">
+      <div class="home-title">Tus comunidades</div>
+      <div class="home-sub">Crea una por cada comunidad de WhatsApp que estés armando con ads</div>
+    </div>
+    <div id="community-list"></div>
+    <button class="create-community-btn" onclick="showCreateForm()">+ Crear comunidad</button>
+    <div class="recomendacion-texto">
+      💡 Recomendación: arranca el Día 1 cuando tu comunidad tenga al menos 50 personas, así el contenido y los CTA tienen impacto real desde el principio.
+    </div>
+
+    <div id="create-form" class="create-form" style="display:none">
+      <div class="form-title">Nueva comunidad</div>
+      <label class="form-label">Nombre de la comunidad</label>
+      <input type="text" id="input-nombre" class="form-input" placeholder="Ej: Santiago Centro, Lima Ads...">
+      <label class="form-label">País</label>
+      <select id="input-pais" class="form-input">
+        <option value="Chile">Chile</option>
+        <option value="Perú">Perú</option>
+        <option value="Colombia">Colombia</option>
+        <option value="México">México</option>
+      </select>
+      <label class="form-label">Fecha de inicio (día 1 del ciclo)</label>
+      <input type="date" id="input-fecha" class="form-input">
+      <div class="form-actions">
+        <button class="form-btn-cancel" onclick="hideCreateForm()">Cancelar</button>
+        <button class="form-btn-save" onclick="crearComunidad()">Crear comunidad</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="calendar-screen" style="display:none">
+    <button class="back-btn" onclick="volverAInicio()">← Volver a mis comunidades</button>
+    <div class="community-banner" id="community-banner"></div>
+
+    <div class="week-nav" id="week-nav"></div>
+
+    <div id="week-content"></div>
+  </div>
+
+  <div class="footer-note">
+    Equipo Riman Mastermind · Sistema interno de comunidad<br>
+    Copia el mensaje del día, pégalo en tu comunidad de WhatsApp, y sigue las tareas.
+  </div>
+
+</div>
+
+<div id="confirm-delete-modal" class="confirm-modal-overlay" style="display:none">
+  <div class="confirm-modal-box">
+    <div class="confirm-modal-title">¿Eliminar esta comunidad?</div>
+    <div class="confirm-modal-text">Esto no borra tu comunidad de WhatsApp, solo el seguimiento aquí en la app.</div>
+    <div class="confirm-modal-actions">
+      <button class="form-btn-cancel modal-cancel-btn" onclick="cancelarEliminar()">Cancelar</button>
+      <button class="confirm-modal-delete" onclick="confirmarEliminar()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEMANAS = [
+{
+  num:1, nombre:"Semana 1", cicloAida:"Atención → Interés → Deseo → Acción (días 1-5) → Seguimiento (6-7)", producto:"BooSeBoo — Booster + Serum",
+  dias:[
+    {d:1,tipo:"edu",pin:true,title:"Bienvenida personal",
+      objetivo:"Que sientan que están en el lugar correcto desde el día 1. Conexión humana antes que cualquier producto.",
+      tags:["Video selfie","Se fija"],
+      formato:["Video selfie 60s","Sin edición","Voz natural"],
+      tip:"Carnegie: interésate genuinamente en el otro antes de pedir algo. Hoy no hay producto, no hay negocio — solo tú, presentándote como persona real.",
+      posts:[
+        {hora:"8:00 AM",label:"Mensaje de bienvenida — SE FIJA",esGuion:true,txt:"Hola a todos, bienvenidos a esta comunidad 🙌\n\nSoy [TU NOMBRE] y estoy muy contenta de que estén aquí.\n\nEste espacio lo creé para compartir contenido de valor real — sobre cuidado de la piel, bienestar, y de vez en cuando algo de lo que estoy construyendo como proyecto personal.\n\nCada semana voy a ir compartiendo historias, aprendizajes y novedades — así que estén atentas.\n\nReacciona con ❤️ si quieres que sepa que llegaste — y si quieres contarme algo de ti, escríbeme directo por privado, me encanta conocerlas 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — pregunta de conexión",txt:"Mientras les leo a todas — quiero conocerlas un poco más 🙋\n\n👉 Responde la encuesta de arriba: ¿de qué país nos estás leyendo? Me encanta ver lo diverso que es este grupo 🌎"},
+        {hora:"5:00 PM",label:"Post tarde — primer tip de valor",txt:"Tip rápido de la tarde 🌿\n\n[Comparte un tip genuino de bienestar, organización o cuidado personal — sin mencionar producto ni negocio todavía]\n\nReacciona con 😮 si no lo sabías"},
+        {hora:"8:30 PM",label:"Cierre de la noche",txt:"Así cerramos el primer día juntas 🤍\n\nGracias por las respuestas de hoy — leí cada una.\n\nMañana les cuento algo que cambió mi forma de ver el cuidado de la piel 👀\n\nQue descansen 🌙"}
+      ],
+      tasks:["Publicar el video selfie antes del primer texto del día","FIJAR el mensaje de la mañana inmediatamente","Revisar reacciones y respuestas directas a tu mensaje — agradece por DM a quien reaccionó","Anotar quién menciona interés en 'el proyecto' o 'el negocio'"]},
+
+    {d:2,tipo:"edu",pin:false,title:"El secreto detrás de la piel coreana",
+      objetivo:"Generar ATENCIÓN real con un dato que sorprenda. Educar sin vender.",
+      tags:["Educación","Atención"],
+      formato:["Texto o carrusel"],
+      tip:"AIDA — fase Atención. El gancho debe interrumpir el scroll: un dato que la persona no sabía. Hoy siembras la idea de 'sistema', no de producto.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — el dato que sorprende",txt:"¿Sabían que las coreanas no tienen mejor piel por genética? 🧬\n\nEs por el SISTEMA. Tres pasos que casi nadie hace completos:\n\n🔹 Limpieza profunda con aceite (no solo agua)\n🔹 Hidratación en capas\n🔹 Protección de la barrera cutánea\n\nEl 90% de nosotras se salta el primer paso. Y ahí empiezan las manchas y la piel opaca.\n\n👉 Responde la encuesta fijada arriba para contarme cuál de los 3 sueles saltarte"},
+        {hora:"12:30 PM",label:"Post mediodía — refuerzo educativo",txt:"Dato extra de hoy 🌿\n\nLa piel se renueva cada 28 días aproximadamente. Eso significa que en un mes ya puedes ver cambios reales si le das el sistema correcto.\n\nNo es magia. Es constancia + lo correcto."},
+        {hora:"5:00 PM",label:"Post tarde — interacción",txt:"Pregunta de la tarde 🙋\n\n¿Tu rutina de skincare tiene más de 1 paso? Responde la encuesta de arriba 📊"},
+        {hora:"8:30 PM",label:"Cierre con intriga",txt:"Mañana les cuento sobre el ingrediente que las coreanas usan hace más de 500 años 👀\n\nEs la base de varios de los productos que más amo.\n\nNos leemos mañana 🌙"}
+      ],
+      tasks:["Publicar entre 8:00–9:00 AM","Revisar quién respondió la encuesta y reaccionó — dar seguimiento por DM con consejo específico","DM a cada persona que reaccionó o respondió al mensaje — solo saludar y preguntar más","Preparar la foto del ingrediente para mañana"]},
+
+    {d:3,tipo:"edu",pin:true,title:"Centella asiática — el ingrediente puente",
+      objetivo:"Generar INTERÉS profundo. Educar el ingrediente que está en el producto que vas a mostrar mañana.",
+      tags:["Ingrediente estrella","Se fija"],
+      formato:["Imagen del ingrediente","Texto informativo"],
+      tip:"AIDA — fase Interés. Hoy conectas el dato de ayer con un ingrediente específico. Mañana ese ingrediente aparece en el producto real — la mente ya tiene el contexto.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — SE FIJA (reemplaza al día 1)",txt:"¿Conocen la centella asiática? 🌿\n\nLas coreanas la usan hace más de 500 años para regenerar y proteger la piel.\n\nHoy la ciencia lo confirma:\n✓ Estimula colágeno de forma natural\n✓ Reduce manchas y marcas\n✓ Calma la piel irritada\n✓ Fortalece la barrera cutánea\n\nFunciona en TODOS los tipos de piel.\n\nReacciona con 🌿 si ya la has probado, o con 👀 si es primera vez que escuchas de ella"},
+        {hora:"12:30 PM",label:"Post mediodía — profundiza el ingrediente",txt:"Algo que no todos saben sobre la centella asiática 🔬\n\nNo solo calma — también ayuda a que la piel retenga humedad por más tiempo. Por eso está en tantos productos coreanos de alta gama."},
+        {hora:"5:00 PM",label:"Post tarde — historia personal breve",txt:"Les cuento algo personal 🙏\n\n[Comparte brevemente cómo descubriste este ingrediente o qué cambió en tu piel — historia corta y genuina]"},
+        {hora:"8:30 PM",label:"Cierre — anticipa el producto",txt:"Mañana les muestro el producto que tiene este ingrediente como protagonista — y por qué se volvió mi favorito 👀\n\nNos vemos mañana 🌙"}
+      ],
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 1","Usar imagen real de la planta o de hojas de centella","Responder por DM con datos adicionales a quien pregunte","Preparar fotos/video del BooSeBoo para mañana"]},
+
+    {d:4,tipo:"edu",pin:false,title:"BooSeBoo en acción + aviso de presentación",
+      objetivo:"Mostrar el producto real (Booster + Serum) y avisar — sin vender aún — que viene una presentación de negocio.",
+      tags:["Producto real","Preaviso"],
+      formato:["Video de uso real","Texto del preaviso al final"],
+      tip:"AIDA — bisagra Interés→Deseo. Hoy el producto aparece con nombre real. El preaviso de negocio se siembra al final del día, separado del contenido de producto — dos mensajes, dos públicos.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — presentación del producto real",txt:"Les presento BooSeBoo 🙌\n\nEs el set de Booster + Serum con centella asiática que les conté ayer. Trabajan juntos para iluminar la piel y mejorar la elasticidad.\n\nCómo se usa:\n1. Rocío el Booster en el rostro y espero unos minutos\n2. Aplico gotas del Serum en frente y mejillas, masajeo suave\n3. Vuelvo a rociar el Booster encima\n\nTiene certificación alemana Derma Test — no es solo marketing, está probado.\n\nSi tienes dudas sobre cómo usarlo, escríbeme directo y te explico 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — beneficio específico",txt:"Algo que me encanta de BooSeBoo: el Booster contiene 88% de agua de hoja de centella y el Serum 81% 🌿\n\nNo es relleno — es ingrediente activo real, en alta concentración."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio corto",recurso:true,txt:"[NOMBRE] me escribió esto después de 2 semanas usando BooSeBoo:\n\n'[Cita breve del testimonio real]'\n\nMomentos así son los que más disfruto de esto 🙏"},
+        {hora:"8:30 PM",label:"Preaviso de presentación — separado, al final del día",txt:"Antes de despedirme — quiero contarles algo más 🙌\n\nAdemás de todo lo que comparto aquí, lidero un proyecto de negocio con esta marca — y esta semana tenemos una presentación online para quien quiera conocer más, sin compromiso.\n\nMañana les comparto el link y todos los detalles 👀\n\nSi tienes curiosidad desde ya, escríbeme por privado 😊"}
+      ],
+      tasks:["Grabar el video de uso real del BooSeBoo — autenticidad por encima de producción","Tener listo el testimonio con permiso para la tarde","NO compartir el link de presentación todavía — eso es mañana","Preparar el CTA doble de mañana: producto + presentación"]},
+
+    {d:5,tipo:"cta",pin:true,title:"CTA doble — Compra BooSeBoo o ven a la presentación",
+      objetivo:"Cerrar la semana con DOS caminos de acción — cliente que compra, prospecto que va a la presentación.",
+      tags:["⚡ CTA doble","Se fija"],
+      formato:["Post + 2 DMs distintos según el perfil"],
+      tip:"Belfort: dar una sola salida reduce conversión. Hoy cada persona elige su camino — comprar el producto o conocer el negocio. Cardone: seguimiento activo a ambos grupos en el mismo día.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — anuncio de la doble oferta",txt:"Hoy es un día especial en la comunidad 🙌\n\nDos caminos para quien quiera dar un paso esta semana:\n\n1️⃣ Si te encantó BooSeBoo, lo tengo disponible con precio especial para el grupo esta semana.\n\n2️⃣ Si te interesa más el proyecto completo — el negocio detrás de todo esto — tenemos presentación online este [PRÓXIMO DÍA] a las 8 PM hora Chile.\n\n🔗 Link de la presentación: [LINK]\n\nEscríbeme y vemos cuál camino es para ti 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — detalle de precio BooSeBoo",txt:"Detalles de la oferta de BooSeBoo esta semana 📦\n\nBooster 130ml + Serum 45ml — el set completo, con precio especial solo para el grupo esta semana.\n\nEscríbeme por privado y te cuento el precio y cómo reservarlo antes de que se acabe el stock especial."},
+        {hora:"5:00 PM",label:"Post tarde — refuerzo de la presentación",txt:"Recordatorio de la presentación de esta semana 🙌\n\n[PRÓXIMO DÍA], 8 PM hora Chile. 45-60 minutos, sin compromiso.\n\nLink: [LINK]\n\n¿Nos vemos ahí?"},
+        {hora:"8:30 PM",label:"Último llamado del día",txt:"Cerrando el día — última oportunidad de escribirme hoy para cualquiera de las dos opciones 🙏\n\nMañana sigo el seguimiento personal con quienes mostraron interés.\n\nGracias por un día tan activo 🤍"}
+      ],
+      cta:{label:"DM 1 — Para quien mostró interés en el PRODUCTO",txt:"Hola [NOMBRE] 😊\n\nVi tu interés en BooSeBoo — quería contarte los detalles directamente.\n\nEl set Booster + Serum está a [PRECIO] esta semana, especial para el grupo.\n\n¿Te lo reservo?"},
+      cta2:{label:"DM 2 — Para quien mostró interés en el NEGOCIO/presentación",txt:"Hola [NOMBRE] 😊\n\nQuería invitarte personalmente a la presentación de este [DÍA] a las 8 PM hora Chile.\n\nLink directo: [LINK DE ZOOM]\n\nEn 45-60 minutos te cuento todo sobre el proyecto. Sin compromiso ni presión.\n\n¿Crees que puedas conectarte?"},
+      instruccion:"Clasifica cada prospecto activo de la semana en uno de los 2 grupos antes de escribir — el mensaje debe ser específico a lo que esa persona mostró interés, nunca genérico.",
+      tasks:["Publicar y FIJAR el post de la mañana — reemplaza el fijado del día 3","Enviar el DM correspondiente a cada prospecto (producto o negocio)","Recordatorio 1 hora antes de la presentación a los confirmados","Anotar resultados: cuántos compraron, cuántos confirmaron presentación"]},
+
+    {d:6,tipo:"seg",pin:false,title:"Seguimiento — dos líneas en paralelo",
+      objetivo:"Dar seguimiento simultáneo a quienes mostraron interés en comprar y a quienes confirmaron la presentación.",
+      tags:["Seguimiento doble"],
+      formato:["Solo DM — no publicar en el grupo"],
+      tip:"Cardone: el 80% de las ventas ocurre después del primer contacto. Hoy trabajas ambas listas con mensajes diferenciados — no genéricos.",
+      posts:[],
+      seg:[
+        {label:"Para quien dijo 'lo voy a pensar' del producto",txt:"Hola [NOMBRE] 😊\n\n¿Tuviste oportunidad de pensarlo? Quiero asegurarme de que tengas toda la info antes de que se acabe el stock especial de esta semana.\n\n¿Alguna duda que pueda resolver?"},
+        {label:"Para quien confirmó presentación — recordatorio cálido",txt:"Hola [NOMBRE] 😊\n\n¿Pudiste conectarte ayer? Quiero saber qué te pareció — ¿quedó alguna duda?"},
+        {label:"Para quien no respondió ninguna de las dos ofertas",txt:"Hola [NOMBRE] 🙏\n\nVi que estuviste activa esta semana. Quería preguntarte directo: ¿te interesa más conocer los productos o el proyecto de negocio? Así te mando justo lo que necesitas."}
+      ],
+      tasks:["Revisar las 2 listas del día 5: compradores potenciales y prospectos de presentación","Enviar mensaje diferenciado según en qué lista está cada persona","No publicar contenido en el grupo hoy — foco 100% en DM","Anotar objeciones específicas de cada grupo"]},
+
+    {d:7,tipo:"seg",pin:false,title:"Cierre del ciclo + siembra semana 2",
+      objetivo:"Cerrar con calidez ambas líneas de seguimiento y preparar la semana de la rutina completa.",
+      tags:["Cierre"],
+      formato:["Post breve + DM final"],
+      tip:"Og Mandino: el amor al cliente no termina con el no. Cierras agradeciendo a quien compró y dejando la puerta abierta a quien no decidió aún.",
+      posts:[
+        {hora:"8:00 AM",label:"Post de cierre de semana",txt:"Cerramos la primera semana juntas 🙌\n\nGracias a quienes confiaron en BooSeBoo esta semana, y a quienes se conectaron a la presentación.\n\nLa próxima semana les muestro cómo armar la rutina completa — desde la limpieza hasta el protector solar 👀\n\nGracias por estar aquí 🤍"},
+        {hora:"12:30 PM",label:"Post mediodía — pregunta de cierre",txt:"Antes de cerrar la semana: reacciona con ❤️ si esta semana te sirvió, ya viene más contenido bueno"},
+        {hora:"5:00 PM",label:"Post tarde — adelanto",txt:"Adelanto de la semana que viene 👀\n\nVamos a hablar de la rutina facial completa — paso a paso, con cada producto en su lugar exacto."},
+        {hora:"8:30 PM",label:"Cierre cálido",txt:"Buenas noches comunidad 🤍\n\nGracias por una semana llena de aprendizaje. Nos vemos mañana con contenido nuevo."}
+      ],
+      seg:[
+        {label:"DM final para indecisos de la semana",txt:"Hola [NOMBRE] 😊\n\nCerramos la semana — si todavía estás pensando en BooSeBoo o en la presentación, la puerta sigue abierta.\n\nLa semana que viene seguimos compartiendo cosas buenas. Avísame si quieres retomar algo de esta semana 🙏"}
+      ],
+      tasks:["Publicar el cierre antes de medio día","DM final a todos los indecisos de la semana","Contabilizar resultados completos de la semana 1","Preparar el contenido de la rutina completa para la semana 2"]}
+  ]
+},
+{
+  num:2, nombre:"Semana 2", cicloAida:"Atención → Interés → Deseo → Acción (días 8-12) → Seguimiento (13-14)", producto:"Rutina facial completa — Aceite Limpiador, Gel Calmante, Crema Hidratante, Protector Solar",
+  dias:[
+    {d:8,tipo:"edu",pin:true,title:"Bienvenida + el error que arruina tu rutina",
+      objetivo:"ATENCIÓN — gancho fuerte para quien entra esta semana y para quien ya está, sin mencionar negocio ni producto todavía.",
+      tags:["Bienvenida","Se fija"],
+      formato:["Texto o video corto"],
+      tip:"Ciclo AIDA propio de la semana — empieza de cero en Atención. Este mensaje reemplaza por completo a los 3 fijados de la semana 1, para que quien entra hoy no necesite contexto previo.",
+      posts:[
+        {hora:"8:00 AM",label:"Bienvenida semana 2 — SE FIJA",esGuion:true,txt:"Hola, bienvenidos a esta comunidad 🙌\n\nSoy [TU NOMBRE]. Aquí comparto contenido sobre cuidado de la piel y, cada semana, algo del proyecto que lidero.\n\nSi llegaste hoy, no te preocupes por lo que te perdiste — esta semana arrancamos con un tema nuevo: por qué la mayoría de las rutinas de skincare no funcionan.\n\nSi quieres contarme qué te trajo aquí, escríbeme por privado — me encanta leerlas 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — el error común",txt:"El error que arruina cualquier rutina de skincare ⚠️\n\nUsar productos sueltos, sin orden, sin que se complementen entre sí.\n\nNo es cuántos productos usas — es si funcionan JUNTOS.\n\n👉 Responde la encuesta de arriba: ¿tu rutina tiene un orden claro o vas un poco a la suerte?"},
+        {hora:"5:00 PM",label:"Post tarde — dato de atención",txt:"Dato que sorprende 🌿\n\nEl 70% de las personas se lava la cara mal — muy rápido, con agua muy caliente, o sin remover bien el maquillaje primero.\n\nMañana les muestro cómo se hace correctamente, paso a paso."},
+        {hora:"8:30 PM",label:"Cierre con intriga",txt:"Mañana empezamos con el primer paso de la rutina completa — el que casi todas se saltan 👀\n\nNos leemos mañana 🌙"}
+      ],
+      tasks:["Publicar y FIJAR — único mensaje fijado de la semana","Identificar quién es nuevo esta semana vs quien viene de la semana 1","Saludar individualmente a los nuevos por DM","Preparar el contenido del Aceite Limpiador para mañana"]},
+
+    {d:9,tipo:"edu",pin:false,title:"Paso 1 — Aceite Limpiador Hidratante",
+      objetivo:"INTERÉS — mostrar el primer producto real de la rutina con su lógica de uso.",
+      tags:["Producto real","Interés"],
+      formato:["Video de uso o texto detallado"],
+      tip:"AIDA — Interés. El Aceite Limpiador es el punto de entrada lógico de cualquier rutina — fácil de entender y de mostrar en video.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — Aceite Limpiador Hidratante",txt:"Paso 1 de la rutina: Aceite Limpiador Hidratante 🌿\n\nEl 76% de su fórmula es aceites naturales — limpia maquillaje, protector solar y exceso de grasa sin resecar.\n\nCómo se usa:\n1. Aplica sobre la palma seca y masajea en el rostro seco\n2. Agrega agua tibia y frota hasta que el aceite se vuelva cremoso\n3. Enjuaga bien\n\nTiene aceite de semilla de comino negro — conocido como 'el secreto de Cleopatra'.\n\nReacciona con 🙌 si ya conocías la doble limpieza, o 👀 si es primera vez que la escuchas"},
+        {hora:"12:30 PM",label:"Post mediodía — por qué doble limpieza",txt:"¿Por qué doble limpieza? 🧴\n\nEl aceite disuelve lo que es a base de aceite (maquillaje, protector solar, sebo). Después, un limpiador en polvo o gel remueve lo que queda.\n\nSin este paso, todo lo que pongas después rebota en tu piel."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio o demo",txt:"[NOMBRE] me contó que después de usar el aceite limpiador, su piel dejó de sentirse 'apretada' después de lavarse — eso es señal de que estaba usando algo muy agresivo antes.\n\nReacciona con 🙋 si te ha pasado"},
+        {hora:"8:30 PM",label:"Cierre — anticipa paso 2",txt:"Mañana el paso 2: cómo calmar la piel después de la limpieza 👀\n\nNos vemos mañana 🌙"}
+      ],
+      tasks:["Grabar video real usando el Aceite Limpiador","Responder por DM las dudas sobre la técnica de doble limpieza","Preparar el contenido del Gel Calmante para mañana","Anotar quién pregunta por precios — son prospectos calientes"]},
+
+    {d:10,tipo:"edu",pin:true,title:"Paso 2 — Gel Equilibrante y Calmante",
+      objetivo:"DESEO — el producto que calma y genera el 'quiero tener esto en mi rutina ya'.",
+      tags:["Producto real","Deseo","Se fija"],
+      formato:["Video o texto con ingredientes"],
+      tip:"AIDA — Deseo. El gel con agua de rosas y oro de 24k tiene un componente de lujo sensorial — apela a la experiencia, no solo a la función.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — SE FIJA (reemplaza al día 8)",txt:"Paso 2: Gel Equilibrante y Calmante 🌹\n\nCon agua de rosa de Damasco, ácido hialurónico de 8 capas y oro puro de 24 quilates.\n\nMantiene la piel hidratada hasta 72 horas (prueba realizada) y calma el enrojecimiento al instante.\n\nLa textura con los copos de oro derritiéndose en la piel es... una experiencia distinta.\n\nReacciona con ✨ si te llamó la atención"},
+        {hora:"12:30 PM",label:"Post mediodía — el detalle del oro",txt:"Dato curioso 🌟\n\nEl oro de 24 quilates en este gel no es solo estético — ayuda a mejorar la absorción de los demás ingredientes activos."},
+        {hora:"5:00 PM",label:"Post tarde — historia de transformación",txt:"[NOMBRE] tenía la piel muy reactiva a cambios de clima. Desde que usa este gel en su rutina, me dice que ya no le pasa tan seguido.\n\nLa piel sensible también puede sentirse cuidada de verdad."},
+        {hora:"8:30 PM",label:"Cierre — anticipa producto 3",txt:"Mañana sigue la rutina con el paso de hidratación profunda — y al final de la semana les muestro cómo cerrar todo con el protector solar 👀"}
+      ],
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 8","Mostrar la textura del gel en video si es posible","Responder por DM las dudas sobre piel sensible específicamente","Preparar contenido de Crema Hidratante para mañana"]},
+
+    {d:11,tipo:"edu",pin:false,title:"Paso 3 — Crema Hidratante Facial + aviso de presentación",
+      objetivo:"Cerrar la rutina con el producto de hidratación profunda y sembrar el preaviso de negocio.",
+      tags:["Producto real","Preaviso"],
+      formato:["Video de uso + preaviso al final"],
+      tip:"Bisagra Deseo→Acción. Hoy completas la rutina con el producto de cierre, y al final del día — separado — avisas la presentación sin dar el link aún.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — Crema Hidratante Facial",txt:"Paso 3: Crema Hidratante Facial 🌿\n\n57% extracto de hoja de centella asiática, más NMNA y ergotioneína + carnosina — antioxidantes potentes para líneas finas y manchas.\n\nSe aplica después del BooSeBoo (Booster-Serum-Booster) con una espátula, en suave masaje.\n\nCon certificación alemana Derma Test. No es solo una crema — es el paso que sella todo lo anterior.\n\n👉 Responde la encuesta: ¿ya tienes este paso en tu rutina o te falta?"},
+        {hora:"12:30 PM",label:"Post mediodía — la rutina completa armada",txt:"Así queda la rutina completa hasta ahora 📋\n\n1. Aceite Limpiador\n2. Gel Calmante\n3. Crema Hidratante\n\nMañana cierro con el paso más importante de todos para el día: el protector solar."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio de la rutina completa",recurso:true,txt:"[NOMBRE] lleva 3 semanas con esta rutina completa y me mandó esto:\n\n'[Cita breve del testimonio real sobre el cambio de su piel]'\n\nNo es un producto — es el sistema completo trabajando junto."},
+        {hora:"8:30 PM",label:"Preaviso de presentación — separado al final",txt:"Antes de despedirme — esta semana tenemos presentación online del proyecto, para quien quiera conocer más sin compromiso.\n\nMañana comparto el link y los detalles 👀\n\nSi tienes curiosidad desde ya, escríbeme por privado 😊"}
+      ],
+      tasks:["Grabar video real usando la crema con espátula","Tener el testimonio de rutina completa listo para la tarde","NO compartir el link de presentación todavía","Preparar el CTA doble de mañana"]},
+
+    {d:12,tipo:"cta",pin:true,title:"CTA doble — Rutina completa o presentación",
+      objetivo:"ACCIÓN — cerrar la semana con la rutina de 3-4 pasos en oferta y la invitación a la presentación.",
+      tags:["⚡ CTA doble","Se fija"],
+      formato:["Post + 2 DMs distintos"],
+      tip:"Belfort: dos caminos claros de decisión. Hoy el set completo (no productos sueltos) es la oferta — mayor ticket, mayor compromiso con la rutina.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — anuncio de la doble oferta",txt:"Hoy cierro la semana con dos caminos 🙌\n\n1️⃣ El set de rutina completa (Aceite Limpiador + Gel Calmante + Crema Hidratante + Protector Solar) con precio especial esta semana.\n\n2️⃣ Si te interesa el proyecto completo, presentación online este [PRÓXIMO DÍA] a las 8 PM hora Chile.\n\n🔗 Link: [LINK]\n\n¿Cuál camino es para ti? Escríbeme 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — detalle del set",txt:"Detalle del set de rutina completa 📦\n\n4 productos, la rutina diaria completa armada, con un ahorro real versus comprar cada uno por separado.\n\nEscríbeme por privado y te cuento el precio para reservar el tuyo esta semana."},
+        {hora:"5:00 PM",label:"Post tarde — refuerzo de la presentación",txt:"Recordatorio — presentación de esta semana 🙌\n\n[PRÓXIMO DÍA], 8 PM hora Chile. Link: [LINK]\n\n¿Nos vemos ahí?"},
+        {hora:"8:30 PM",label:"Último llamado del día",txt:"Cerrando el día — última oportunidad de escribirme hoy para cualquiera de las dos opciones 🙏\n\nGracias por un día tan activo 🤍"}
+      ],
+      cta:{label:"DM 1 — Para quien mostró interés en la RUTINA",txt:"Hola [NOMBRE] 😊\n\nVi tu interés en la rutina completa. El set de 4 productos está a [PRECIO] esta semana.\n\n¿Te lo reservo?"},
+      cta2:{label:"DM 2 — Para quien mostró interés en el NEGOCIO/presentación",txt:"Hola [NOMBRE] 😊\n\nQuería invitarte a la presentación de este [DÍA] a las 8 PM hora Chile.\n\nLink directo: [LINK DE ZOOM]\n\n¿Crees que puedas conectarte?"},
+      instruccion:"Si la persona ya compró BooSeBoo la semana pasada, el set de rutina es el siguiente paso lógico — menciónalo explícitamente en el DM: 'esto complementa perfecto lo que ya empezaste'.",
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 10","DM diferenciado: rutina vs presentación","Recordatorio 1 hora antes a confirmados","Anotar resultados de ambas líneas"]},
+
+    {d:13,tipo:"seg",pin:false,title:"Seguimiento — dos líneas en paralelo",
+      objetivo:"Seguimiento simultáneo a interesados en la rutina y en la presentación.",
+      tags:["Seguimiento doble"],
+      formato:["Solo DM"],
+      tip:"Quien ya compró BooSeBoo la semana 1 y ahora compra la rutina está construyendo lealtad real — trátalo distinto a un prospecto nuevo.",
+      posts:[],
+      seg:[
+        {label:"Para quien dijo 'lo voy a pensar' de la rutina",txt:"Hola [NOMBRE] 😊\n\n¿Pudiste pensarlo? El precio especial es solo esta semana — quiero que no te quedes fuera por falta de info. ¿Alguna duda?"},
+        {label:"Para quien confirmó presentación",txt:"Hola [NOMBRE] 😊\n\n¿Pudiste conectarte? Cuéntame qué te pareció — resuelvo cualquier duda que haya quedado."},
+        {label:"Para quien ya compró BooSeBoo y ahora ve la rutina",txt:"Hola [NOMBRE] 😊\n\nVi que estás viendo la rutina completa — como ya usas BooSeBoo, esto encaja perfecto como el siguiente paso. ¿Te cuento cómo se combina todo?"}
+      ],
+      tasks:["Separar prospectos: rutina, presentación, clientes recurrentes","Enviar el mensaje correspondiente a cada categoría","No publicar contenido en el grupo hoy","Anotar quién compró las dos semanas — es tu cliente más fiel"]},
+
+    {d:14,tipo:"seg",pin:false,title:"Cierre del ciclo + siembra semana 3",
+      objetivo:"Cerrar con calidez y preparar la semana del cuidado capilar y corporal.",
+      tags:["Cierre"],
+      formato:["Post breve + DM final"],
+      tip:"La semana 3 expande el deseo más allá del rostro — cabello y cuerpo. Empieza a sembrar esa idea desde hoy.",
+      posts:[
+        {hora:"8:00 AM",label:"Post de cierre de semana",txt:"Dos semanas juntas y ya tenemos la rutina facial completa armada 🙌\n\nGracias a quienes se animaron con el set y a quienes fueron a la presentación.\n\nLa semana que viene salimos del rostro — vamos a hablar de cabello y cuerpo 👀\n\nGracias por estar aquí 🤍"},
+        {hora:"12:30 PM",label:"Post mediodía — pregunta de cierre",txt:"Reacciona con ❤️ si esta semana de rutina facial te sirvió — la próxima semana viene buenísima también 🤍"},
+        {hora:"5:00 PM",label:"Post tarde — adelanto",txt:"Adelanto de la semana que viene 👀\n\nVamos a hablar de algo que casi nadie cuida bien: el cuero cabelludo. Y la piel del cuerpo también merece amor."},
+        {hora:"8:30 PM",label:"Cierre cálido",txt:"Buenas noches comunidad 🤍\n\nGracias por una semana llena de aprendizaje sobre la rutina perfecta."}
+      ],
+      seg:[
+        {label:"DM final para indecisos de la semana",txt:"Hola [NOMBRE] 😊\n\nCerramos la semana — si sigues pensando en la rutina o en la presentación, la puerta sigue abierta. Avísame cuando quieras retomarlo 🙏"}
+      ],
+      tasks:["Publicar el cierre antes de medio día","DM final a todos los indecisos","Contabilizar resultados completos de la semana 2","Preparar el contenido de Deserticola Plus y Suamel para la semana 3"]}
+  ]
+},
+{
+  num:3, nombre:"Semana 3", cicloAida:"Atención → Interés → Deseo → Acción (días 15-19) → Seguimiento (20-21)", producto:"Deserticola Plus (capilar) + Suamel (corporal)",
+  dias:[
+    {d:15,tipo:"edu",pin:true,title:"Bienvenida + lo que nadie cuida del cuero cabelludo",
+      objetivo:"ATENCIÓN — nuevo ciclo, nuevo gancho. Esta semana el foco sale del rostro.",
+      tags:["Bienvenida","Se fija"],
+      formato:["Texto o video corto"],
+      tip:"Ciclo AIDA propio — arranca en Atención otra vez. El cuero cabelludo como 'piel olvidada' es un ángulo que sorprende porque casi nadie lo trata como parte de la rutina de cuidado.",
+      posts:[
+        {hora:"8:00 AM",label:"Bienvenida semana 3 — SE FIJA",esGuion:true,txt:"Hola, bienvenidos a esta comunidad 🙌\n\nSoy [TU NOMBRE]. Esta semana cambiamos de tema: vamos a hablar de algo que casi nadie cuida — el cuero cabelludo, y la piel del cuerpo en general.\n\nSi llegaste hoy, perfecto momento para empezar 😊\n\n👉 Responde la encuesta de arriba: ¿cuántas veces a la semana usas acondicionador o tratamiento capilar?"},
+        {hora:"12:30 PM",label:"Post mediodía — el dato que sorprende",txt:"¿Sabían que el cuero cabelludo es piel también? 🧠\n\nY como toda piel, necesita limpieza, nutrición y cuidado — no solo shampoo cuando está sucio.\n\nLa mayoría de la caída y falta de densidad capilar empieza ahí, no en las puntas."},
+        {hora:"5:00 PM",label:"Post tarde — interacción",txt:"Pregunta de hoy 🙋\n\n¿Sientes que tu cabello ha perdido densidad o brillo en el último año? 👉 Responde la encuesta de arriba, sé honesta"},
+        {hora:"8:30 PM",label:"Cierre con intriga",txt:"Mañana les cuento sobre un ingrediente que viene literal del desierto — y por qué es tan potente para el cabello 👀\n\nNos leemos mañana 🌙"}
+      ],
+      tasks:["Publicar y FIJAR — único mensaje fijado de la semana","Identificar nuevos miembros vs los que vienen de semanas anteriores","Saludar a los nuevos por DM","Preparar contenido de Deserticola Plus para mañana"]},
+
+    {d:16,tipo:"edu",pin:false,title:"Deserticola Plus — el ingrediente del desierto",
+      objetivo:"INTERÉS — el ingrediente exclusivo que sostiene toda la línea capilar.",
+      tags:["Ingrediente estrella","Interés"],
+      formato:["Imagen o texto del ingrediente"],
+      tip:"AIDA — Interés. Deserticola Plus es exclusivo de Riman/Botalab — eso le da exclusividad real, no genérica, al contenido.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — Deserticola Plus",txt:"Deserticola™ Plus — el ingrediente exclusivo detrás de la línea capilar 🌾\n\nViene de microalgas del desierto que sobreviven en los ambientes más duros del planeta. 25 años de investigación para concentrar la loliolide, un metabolito clave para la salud del cuero cabelludo.\n\nTrabaja a nivel folicular — no solo en la superficie.\n\nReacciona con 🌾 si ya conocías Deserticola Plus, o 👀 si es primera vez"},
+        {hora:"12:30 PM",label:"Post mediodía — más ingredientes clave",txt:"La línea también tiene aceite de chlorella (rico en azufre, biotina y clorofila) y células madre de olivo silvestre — ambos protegen y fortalecen la fibra capilar."},
+        {hora:"5:00 PM",label:"Post tarde — el sello de la marca",txt:"Algo que valoro de esta línea: es vegana, cruelty free y con certificación FSC 🌿\n\nBelleza por Veganology® — ciencia + naturaleza, sin probar en animales."},
+        {hora:"8:30 PM",label:"Cierre — anticipa producto",txt:"Mañana les muestro el shampoo y acondicionador con este ingrediente — y cómo se siente literal como un spa en casa 👀"}
+      ],
+      tasks:["Publicar con imagen del ingrediente o de la planta del desierto","Responder por DM las dudas sobre el ingrediente","Preparar fotos/video del shampoo y acondicionador para mañana","Anotar quién muestra preocupación por caída o densidad capilar"]},
+
+    {d:17,tipo:"edu",pin:true,title:"Deserticola Plus Shampoo + Acondicionador",
+      objetivo:"DESEO — mostrar el ritual completo capilar como experiencia, no solo producto funcional.",
+      tags:["Producto real","Deseo","Se fija"],
+      formato:["Video del ritual de uso"],
+      tip:"AIDA — Deseo. La fórmula que 'se calienta y espesa' al aplicarse es un detalle sensorial fuerte — se siente como un spa, eso genera deseo más que cualquier dato técnico.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — SE FIJA (reemplaza al día 15)",txt:"Deserticola Plus Shampoo + Acondicionador 🌾\n\nEl shampoo elimina exceso de grasa y residuos del cuero cabelludo. El acondicionador es una fórmula única que se activa con agua — se calienta y espesa al aplicarlo, como un tratamiento de spa.\n\nRutina:\n1. Shampoo en cuero cabelludo y cabello, masaje, enjuague\n2. Acondicionador en cuero cabelludo, masaje hasta sentir la textura cremosa\n3. Enjuague con agua tibia\n\nReacciona con 🌿 si te imaginas esa sensación cada vez que te bañas"},
+        {hora:"12:30 PM",label:"Post mediodía — beneficio de densidad",txt:"Lo que más me gusta de esta línea: trabaja la densidad capilar a nivel folicular, no solo el brillo superficial. Es cuidado real, no solo estética temporal."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio",recurso:true,txt:"[NOMBRE] me contó que después de un mes usando esta línea, su cabello se sentía con más cuerpo y menos opaco.\n\n'[Cita breve del testimonio real]'"},
+        {hora:"8:30 PM",label:"Cierre — anticipa Suamel",txt:"Mañana hablamos del cuerpo — porque la piel de ahí también merece cuidado real 👀\n\nNos vemos mañana 🌙"}
+      ],
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 15","Grabar el ritual completo en video si es posible","Responder por DM las dudas sobre densidad y caída capilar","Preparar contenido de Suamel para mañana"]},
+
+    {d:18,tipo:"edu",pin:false,title:"Suamel — gel de baño y crema corporal + aviso de presentación",
+      objetivo:"Cerrar la expansión de deseo con el cuidado corporal completo y sembrar el preaviso de negocio.",
+      tags:["Producto real","Preaviso"],
+      formato:["Texto + preaviso al final"],
+      tip:"Bisagra Deseo→Acción. Suamel tiene una historia ambiental real (bioemulsionante usado para limpiar océanos) — ese ángulo conecta valores, no solo beneficio de piel.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — Suamel gel de baño y crema",txt:"Suamel — el ritual corporal completo 🌊\n\nEl ingrediente Suamel™ es un bioemulsionante usado originalmente para limpiar océanos contaminados sin dañar la fauna marina. En la piel, funciona igual: nutre sin alterar su barrera natural.\n\nRutina:\n1. Gel de baño — limpia sin resecar, con ácido salicílico suave\n2. Crema corporal — sella la hidratación, con aminoácidos y fermento de lactobacilos\n\nReacciona con 🌊 si no sabías esto"},
+        {hora:"12:30 PM",label:"Post mediodía — el detalle del microbioma",txt:"Algo que pocas marcas explican bien: el microbioma de tu piel necesita equilibrio, no solo limpieza. El fermento de lactobacilos en Suamel ayuda exactamente con eso."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio corporal",txt:"[NOMBRE] me dijo que después de usar el gel y la crema juntos, su piel del cuerpo dejó de sentirse tirante en invierno — algo que le pasaba todos los años.\n\nReacciona con 🙋 si te ha pasado"},
+        {hora:"8:30 PM",label:"Preaviso de presentación — separado al final",txt:"Antes de cerrar el día — esta semana tenemos presentación online del proyecto, para quien quiera conocer más.\n\nMañana comparto el link y los detalles 👀\n\nSi tienes curiosidad desde ya, escríbeme por privado 😊"}
+      ],
+      tasks:["Mostrar la textura y aroma de los productos si es posible en video","Tener el testimonio listo para la tarde","NO compartir el link de presentación todavía","Preparar el CTA doble de mañana"]},
+
+    {d:19,tipo:"cta",pin:true,title:"CTA doble — Set capilar/corporal o presentación",
+      objetivo:"ACCIÓN — cerrar la semana con el set Deserticola Plus + Suamel o la invitación a la presentación.",
+      tags:["⚡ CTA doble","Se fija"],
+      formato:["Post + 2 DMs distintos"],
+      tip:"Tercera invitación del mes — quien ya vio 2 presentaciones anteriores está mucho más cerca de decidir. El mensaje puede ser más directo sin perder calidez.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — anuncio de la doble oferta",txt:"Cerrando otra semana con dos caminos 🙌\n\n1️⃣ El set capilar + corporal completo (Shampoo, Acondicionador, Gel de baño, Crema corporal) con precio especial esta semana.\n\n2️⃣ Presentación online este [PRÓXIMO DÍA], 8 PM hora Chile, para conocer el proyecto completo.\n\n🔗 Link: [LINK]\n\n¿Cuál camino es para ti? 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — detalle del set",txt:"Detalle del set capilar + corporal 📦\n\n4 productos completos, cuidado de cabello y cuerpo en un solo paquete.\n\nEscríbeme por privado y te cuento el precio para reservarlo esta semana."},
+        {hora:"5:00 PM",label:"Post tarde — refuerzo de la presentación",txt:"Recordatorio — presentación esta semana 🙌\n\n[PRÓXIMO DÍA], 8 PM hora Chile. Link: [LINK]\n\nSi ya fuiste antes, esta puede ser la oportunidad de dar el siguiente paso."},
+        {hora:"8:30 PM",label:"Último llamado del día",txt:"Cerrando el día — última oportunidad de escribirme para cualquiera de las dos opciones 🙏\n\nGracias por un día tan activo 🤍"}
+      ],
+      cta:{label:"DM 1 — Para quien mostró interés en el SET capilar/corporal",txt:"Hola [NOMBRE] 😊\n\nVi tu interés en el set de Deserticola Plus + Suamel. Está a [PRECIO] esta semana.\n\n¿Te lo reservo?"},
+      cta2:{label:"DM 2 — Para quien mostró interés en el NEGOCIO (tercera invitación)",txt:"Hola [NOMBRE] 😊\n\nTenemos presentación de nuevo este [DÍA], 8 PM hora Chile.\n\nLink: [LINK DE ZOOM]\n\nYa conoces bastante del proyecto — esta puede ser la oportunidad de resolver tus últimas dudas y decidir. ¿Te conectas?"},
+      instruccion:"Para quien ya compró BooSeBoo y la rutina facial, este es el momento de mencionar: 'esto completa tu rutina de pies a cabeza' — refuerza la idea de sistema completo.",
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 17","DM diferenciado: set capilar/corporal vs presentación","Recordatorio 1 hora antes a confirmados","Anotar resultados de ambas líneas"]},
+
+    {d:20,tipo:"seg",pin:false,title:"Seguimiento intensivo — tercera ronda",
+      objetivo:"Con quienes llevan 3 semanas de contacto, el seguimiento debe ser más concreto y directo.",
+      tags:["Seguimiento"],
+      formato:["Solo DM"],
+      tip:"Cardone: a esta altura del mes cada prospecto activo ya recibió varios contactos — es momento de preguntas directas, sin rodeos pero con respeto.",
+      posts:[],
+      seg:[
+        {label:"Para quien fue a las 3 presentaciones del mes",txt:"Hola [NOMBRE] 😊\n\nHas ido a las tres presentaciones de este mes — eso no es casualidad. ¿Qué te falta para decidir? Quiero ayudarte con lo que necesites."},
+        {label:"Para quien compró en las 3 semanas anteriores",txt:"Hola [NOMBRE] 🙏\n\nLlevas 3 semanas seguidas confiando en los productos — gracias de verdad. ¿Cómo te ha ido con todo? Cuéntame tu experiencia."},
+        {label:"Para quien sigue activo pero sin decidir ninguna de las dos cosas",txt:"Hola [NOMBRE] 😊\n\nLlevas un mes activa en el grupo. ¿Hay algo específico que te frena — del lado de producto o del proyecto? Prefiero saberlo para ayudarte mejor."}
+      ],
+      tasks:["Clasificar prospectos por nivel de compromiso del mes","Enviar el mensaje correspondiente a cada categoría","Anotar respuestas — son la base para el cierre fuerte de la semana 4","Preparar contenido de cierre de mes"]},
+
+    {d:21,tipo:"seg",pin:false,title:"Cierre del ciclo + siembra semana 4",
+      objetivo:"Cerrar la semana 3 y preparar el cierre fuerte del mes completo.",
+      tags:["Cierre"],
+      formato:["Post breve + DM final"],
+      tip:"La semana 4 es el cierre del ciclo mensual completo — recapitula todo el catálogo y sube la urgencia real.",
+      posts:[
+        {hora:"8:00 AM",label:"Post de cierre de semana",txt:"Tres semanas juntas y ya conocimos toda la línea — rostro, cabello y cuerpo 🙌\n\nGracias a quienes se animaron con el set capilar/corporal y a quienes fueron a la presentación.\n\nLa semana que viene cerramos el mes con todo junto 👀\n\nGracias por estar aquí 🤍"},
+        {hora:"12:30 PM",label:"Post mediodía — pregunta de cierre",txt:"De todo lo que vimos este mes — rostro, cabello, cuerpo — 👉 Responde la encuesta de arriba: ¿cuál fue tu producto favorito?"},
+        {hora:"5:00 PM",label:"Post tarde — adelanto",txt:"La semana que viene es la última del ciclo — vamos a repasar todo y va a haber una oferta especial de cierre de mes 👀"},
+        {hora:"8:30 PM",label:"Cierre cálido",txt:"Buenas noches comunidad 🤍\n\nGracias por un mes increíble de aprendizaje sobre cuidado real, de pies a cabeza."}
+      ],
+      seg:[
+        {label:"DM a los prospectos más calientes del mes",txt:"Hola [NOMBRE] 😊\n\nEstamos cerrando el mes y quería preguntarte: después de todo lo que has visto, ¿qué sientes que te falta para dar el paso?"}
+      ],
+      tasks:["Publicar el cierre antes de medio día","DM a los 3-5 prospectos más calientes del mes","Contabilizar resultados acumulados de las 3 semanas","Preparar el cierre fuerte de la semana 4"]}
+  ]
+},
+{
+  num:4, nombre:"Semana 4", cicloAida:"Atención → Interés → Deseo → Acción (días 22-26) → Seguimiento (27-28)", producto:"Set completo del mes — Facial + Capilar + Corporal",
+  dias:[
+    {d:22,tipo:"edu",pin:true,title:"Bienvenida + resumen del mes",
+      objetivo:"ATENCIÓN — último ciclo del mes. Resumen potente para quien entra hoy y para quien viene siguiendo todo.",
+      tags:["Bienvenida","Se fija"],
+      formato:["Texto resumen"],
+      tip:"Ciclo AIDA final del mes. El resumen condensa todo el catálogo — el contexto más completo posible para quien entra tarde, y un refresco de valor para quien ya está.",
+      posts:[
+        {hora:"8:00 AM",label:"Bienvenida semana 4 — SE FIJA",esGuion:true,txt:"Hola, bienvenidos a esta comunidad 🙌\n\nSoy [TU NOMBRE]. Este mes hemos hablado de cuidado real: rostro, cabello y cuerpo, con ingredientes y ciencia real detrás.\n\nEsta es la última semana del ciclo — y va a haber algo especial al cierre.\n\nSi quieres saber algo puntual del proyecto o los productos, escríbeme por privado 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — resumen del mes",txt:"Resumen rápido de lo que vimos este mes 📋\n\nSemana 1: BooSeBoo (Booster + Serum)\nSemana 2: Rutina facial completa\nSemana 3: Cuidado capilar y corporal\n\nTodo trabajando junto, no por separado."},
+        {hora:"5:00 PM",label:"Post tarde — interacción",txt:"Pregunta de hoy 🙋\n\n👉 Responde la encuesta de arriba: ¿ya probaste alguno de los productos que mostré este mes?"},
+        {hora:"8:30 PM",label:"Cierre con intriga",txt:"Mañana les cuento cómo sería tu primer paso si decides sumarte al proyecto completo — sin sorpresas, todo transparente 👀"}
+      ],
+      tasks:["Publicar y FIJAR — único mensaje fijado de la semana","Revisar reacciones de los nuevos miembros — saludarlos por DM con calidez","Identificar a los nuevos de esta semana","Revisar tu lista completa de prospectos del mes"]},
+
+    {d:23,tipo:"edu",pin:false,title:"Cómo es el primer paso si decides sumarte",
+      objetivo:"INTERÉS — transparencia total sobre el proceso de unirse al proyecto de negocio.",
+      tags:["Educación","Proceso"],
+      formato:["Texto paso a paso"],
+      tip:"Muchas personas no decide por no saber qué viene después del sí. Hoy lo explicas con total honestidad — reduce la fricción para la invitación del día 26.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — qué pasa si decides empezar",txt:"Me preguntan mucho: '¿qué pasa si decido empezar?' 📋\n\nAsí es el proceso real, sin sorpresas:\n\n1️⃣ Hablamos 1 a 1 sobre tu situación y objetivos\n2️⃣ Te explico la inversión inicial y qué incluye\n3️⃣ Te conecto con la academia de formación — todo el material está ahí\n4️⃣ Armamos juntas tu plan de primeros 30 días\n5️⃣ Te acompaño personalmente\n\nNo hay letra chica. Esto también lo explico en la presentación.\n\nÚltima del mes: [PRÓXIMO DÍA], 8 PM hora Chile 👀"},
+        {hora:"12:30 PM",label:"Post mediodía — quita el miedo",txt:"No necesitas experiencia en ventas para empezar. El sistema y el acompañamiento te guían paso a paso — yo empecé exactamente igual."},
+        {hora:"5:00 PM",label:"Post tarde — testimonio de inicio",txt:"[NOMBRE] me decía que su mayor miedo era 'no saber vender'. Hoy lidera su propio grupo.\n\nEl miedo inicial es normal — y se resuelve con acompañamiento real."},
+        {hora:"8:30 PM",label:"Cierre — anticipa resumen de resultados",txt:"Mañana les muestro los resultados reales de este mes — historias de quienes decidieron dar el paso 👀"}
+      ],
+      tasks:["Publicar con transparencia total sobre el proceso real","Responder por DM las dudas específicas sobre el inicio","DM a quien pregunte 'cómo empiezo' — está lista para decidir","Preparar el contenido de mayor prueba social para mañana"]},
+
+    {d:24,tipo:"edu",pin:true,title:"Resultados del mes — resumen de historias",
+      objetivo:"DESEO — consolidar todas las pruebas sociales del mes en un mensaje potente antes del cierre.",
+      tags:["Resumen del mes","Se fija"],
+      formato:["Texto o collage de resultados"],
+      tip:"AIDA — Deseo, en su punto máximo del mes. Es el resumen de mayor peso del ciclo completo, antes de la invitación final.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — SE FIJA (reemplaza al día 22)",recurso:true,txt:"Quiero cerrar este mes compartiendo lo que vivimos juntas 🙏\n\nEste mes conocimos las historias de [NOMBRE 1], [NOMBRE 2] y [NOMBRE 3] — personas reales que decidieron probar los productos o informarse sobre el proyecto, y hoy tienen resultados distintos pero igual de valiosos.\n\nNo todas decidieron sumarse al negocio. Pero todas decidieron cuidarse mejor o informarse antes de decidir. Eso es lo único que pido.\n\nÚltima presentación de este ciclo: [PRÓXIMO DÍA], 8 PM hora Chile.\n\nSi quieres el link antes de que lo publique, escríbeme por privado 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — resultado de producto",txt:"Resultado real de este mes: varias de ustedes ya completaron su rutina de rostro, cabello y cuerpo con la línea completa. Eso es constancia — y se nota."},
+        {hora:"5:00 PM",label:"Post tarde — resultado de negocio",txt:"Y del lado del proyecto: [NOMBRE DE ALGUIEN QUE SE SUMÓ ESTE MES] ya está armando su propio grupo. Empezó exactamente como tú, viendo este contenido."},
+        {hora:"8:30 PM",label:"Cierre — anticipa la objeción",txt:"Mañana resuelvo la duda que más me han hecho este mes — para que llegues a la presentación final sin ninguna pregunta pendiente 👀"}
+      ],
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 22","Recopilar las mejores historias del mes con permiso","Confirmar el link de Zoom de la presentación final del ciclo","DM a tus prospectos más calientes anticipando la invitación"]},
+
+    {d:25,tipo:"edu",pin:false,title:"La objeción más común — resuelta a fondo",
+      objetivo:"Resolver con profundidad la objeción que más se repite, antes del CTA final.",
+      tags:["Objeciones","Cierre"],
+      formato:["Texto enfocado en una sola objeción"],
+      tip:"En vez de un FAQ general, te enfocas en LA objeción más repetida que identificaste en tus seguimientos del mes — la resuelves a fondo, con honestidad.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — resolviendo la objeción más común",txt:"Esta semana quiero hablar de algo que varias me han comentado: '[OBJECIÓN MÁS COMÚN DEL MES — ej: no tengo tiempo / no tengo el dinero ahora / no sé vender]' 🙏\n\n[Desarrollo honesto de por qué esa objeción es válida pero no debería ser la razón final para no informarse]\n\nMañana es la última presentación del ciclo: 8 PM hora Chile 👀"},
+        {hora:"12:30 PM",label:"Post mediodía — objeción de producto",txt:"Y del lado de producto, la duda más común es '¿vale la pena el precio?' — la respuesta honesta: divide el precio por los días que dura. Casi siempre sale menos que un café al día."},
+        {hora:"5:00 PM",label:"Post tarde — refuerzo de urgencia honesta",txt:"Recordatorio: la oferta de cierre de mes (set completo) y la presentación final son mañana. Después de esto, el ciclo se reinicia con contenido nuevo el próximo mes."},
+        {hora:"8:30 PM",label:"Cierre — prepara el día final",txt:"Mañana es el día. Última oportunidad del ciclo. Nos vemos temprano 🙏"}
+      ],
+      tasks:["Identificar la objeción real más repetida en tus DMs del mes","Desarrollarla con honestidad — no minimizarla","DM directo a quien tiene esta objeción específica","Preparar la invitación final de mañana"]},
+
+    {d:26,tipo:"cta",pin:true,title:"CTA final del mes — Set completo o presentación final",
+      objetivo:"ACCIÓN — cierre del ciclo mensual completo con la oferta de mayor valor y la última presentación.",
+      tags:["⚡ CTA final","Se fija"],
+      formato:["Post + 2 DMs distintos"],
+      tip:"Es la cuarta y última invitación del mes — la urgencia aquí es real: el ciclo de contenido se reinicia la próxima semana. Mensaje directo pero sin perder calidez.",
+      posts:[
+        {hora:"8:00 AM",label:"Post mañana — anuncio del cierre de mes",txt:"Último día de este ciclo y quiero cerrarlo con todo 🙌\n\n1️⃣ Set completo del mes (BooSeBoo + rutina facial + línea capilar/corporal) con el mejor precio del mes, solo hoy.\n\n2️⃣ Última presentación de este ciclo: [PRÓXIMO DÍA], 8 PM hora Chile.\n\n🔗 Link: [LINK]\n\nSi llevas el mes pensándolo, hoy es el día de decidir — para bien o para más adelante, pero informada 😊"},
+        {hora:"12:30 PM",label:"Post mediodía — detalle del set completo",txt:"Detalle del set completo de cierre de mes 📦\n\nTodo lo que vimos este mes, junto, al mejor precio que vas a ver. Disponible solo hasta hoy.\n\nEscríbeme para reservarlo."},
+        {hora:"5:00 PM",label:"Post tarde — refuerzo final de la presentación",txt:"Última presentación del ciclo — hoy, 8 PM hora Chile 🙌\n\nLink: [LINK]\n\nSi llevas el mes viendo el contenido, esta es la oportunidad de resolver todo en 45-60 minutos."},
+        {hora:"8:30 PM",label:"Último llamado del mes",txt:"Cerrando el ciclo de este mes 🙏\n\nGracias a quienes confiaron en los productos y a quienes fueron a las presentaciones.\n\nMañana sigo el seguimiento personal con quienes quedaron pensándolo."}
+      ],
+      cta:{label:"DM 1 — Para quien mostró interés en el SET completo",txt:"Hola [NOMBRE] 😊\n\nÚltimo día del mejor precio del mes para el set completo. ¿Te lo reservo antes de que cierre hoy?"},
+      cta2:{label:"DM 2 — Para quien mostró interés en el NEGOCIO (invitación final)",txt:"Hola [NOMBRE] 😊\n\nÚltima presentación de este ciclo — hoy, 8 PM hora Chile.\n\nLink: [LINK DE ZOOM]\n\nHas estado en el grupo viendo todo este mes. Me encantaría que esta vez te conectes y resuelvas lo que te falte para decidir. ¿Cuento contigo?"},
+      instruccion:"Este es el mensaje más directo del mes — pero sigue sin presionar. La urgencia es real (cierre de ciclo), no inventada. Envía a TODOS los prospectos activos del mes sin excepción.",
+      tasks:["Publicar y FIJAR — reemplaza el fijado del día 24","DM personalizado a CADA prospecto activo del mes","Recordatorio 1 hora antes a todos los confirmados","Preparar el seguimiento final de los días 27 y 28"]},
+
+    {d:27,tipo:"seg",pin:false,title:"Seguimiento final — el día más importante del mes",
+      objetivo:"Convertir a los indecisos del mes completo. Máxima dedicación de tiempo hoy.",
+      tags:["Seguimiento","Día clave"],
+      formato:["Solo DM — dedicar varias horas"],
+      tip:"Cardone: hoy es el día de mayor conversión del ciclo completo. Cada prospecto contactado 3 o 4 veces este mes está en su punto de decisión más cercano.",
+      posts:[],
+      seg:[
+        {label:"Para quien asistió a la presentación final",txt:"Hola [NOMBRE] 😊\n\n¿Cómo te sentiste con la presentación de ayer? Quiero ayudarte a aterrizar cualquier duda — ¿conversamos?"},
+        {label:"Para quien lleva todo el mes interesado pero sin decidir",txt:"Hola [NOMBRE] 🙏\n\nLlevas un mes completo viendo el contenido y has ido a [X] presentaciones. ¿Qué te falta para decidir? Sea lo que sea, prefiero saberlo."},
+        {label:"Para quien compró productos pero no fue a ninguna presentación",txt:"Hola [NOMBRE] 😊\n\nEste mes confiaste en los productos — gracias de verdad. ¿Te gustaría conocer también el proyecto de negocio detrás? Sin compromiso, solo para que sepas que existe la opción."}
+      ],
+      tasks:["Dedicar mínimo 2-3 horas hoy exclusivamente a seguimiento 1a1","Contactar a TODOS los prospectos activos del mes sin excepción","Anotar cada respuesta — define tu enfoque de cierre de mañana","No publicar contenido nuevo en el grupo hoy"]},
+
+    {d:28,tipo:"seg",pin:false,title:"Cierre del mes + apertura del nuevo ciclo",
+      objetivo:"Cerrar el ciclo completo con gratitud y abrir la expectativa del mes siguiente.",
+      tags:["Cierre de mes"],
+      formato:["Post cálido + DM de cierre"],
+      tip:"Og Mandino: el amor al cliente no termina con el no. Quien no decidió este mes sigue siendo bienvenido el siguiente — el sistema nunca pierde a nadie, solo lo invita de nuevo en un ciclo AIDA completamente nuevo.",
+      posts:[
+        {hora:"8:00 AM",label:"Post de cierre del ciclo mensual",txt:"Cerramos un mes completo en esta comunidad y quiero agradecerles 🙏\n\nA quienes decidieron sumarse al proyecto — bienvenidas, esto recién empieza.\n\nA quienes confiaron en los productos — gracias por cuidarse con nosotras.\n\nA quienes siguen pensándolo — no hay ningún problema, la puerta sigue abierta.\n\nEl mes que viene les voy a compartir contenido nuevo y otras historias.\n\nGracias por estar aquí 🤍"},
+        {hora:"12:30 PM",label:"Post mediodía — cierre reflexivo",txt:"Reflexión de cierre de mes 💭\n\nCada decisión — comprar, informarte, o simplemente seguir aprendiendo — suma. No hay decisión pequeña cuando se trata de cuidarte mejor."},
+        {hora:"5:00 PM",label:"Post tarde — adelanto del nuevo ciclo",txt:"El próximo mes arrancamos un ciclo nuevo, con contenido fresco. Quédate en el grupo — vienen cosas buenas 👀"},
+        {hora:"8:30 PM",label:"Cierre cálido final",txt:"Buenas noches y gracias por un mes increíble 🤍\n\nNos vemos mañana para empezar de nuevo."}
+      ],
+      seg:[
+        {label:"DM de cierre para quien no decidió pero sigue interesado",txt:"Hola [NOMBRE] 😊\n\nEntiendo que este mes no era el momento — y está perfecto.\n\nSigues siendo bienvenida en el grupo y en cualquier presentación futura. La puerta no se cierra.\n\nCuando sientas que es tu momento, aquí voy a estar 🙏"}
+      ],
+      tasks:["Publicar el cierre del ciclo con calidez genuina","DM privado de cierre a todos los que no decidieron pero siguen interesados","Contabilizar resultado final del mes completo","Preparar el primer contenido del nuevo ciclo mensual"]}
+  ]
+}
+];
+
+const STORAGE_KEY = 'riman_comunidades';
+let currentCommunityId = null;
+
+function getComunidades(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+
+function saveComunidades(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function calcularDiaCiclo(fechaInicioStr){
+  const inicio = new Date(fechaInicioStr + 'T00:00:00');
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+  const diffMs = hoy - inicio;
+  const diffDias = Math.floor(diffMs / 86400000);
+  let dia = diffDias + 1;
+  if(dia < 1) dia = 1;
+  if(dia > 28) dia = 28;
+  return dia;
+}
+
+function calcularSemanaDeDia(dia){
+  return Math.min(4, Math.ceil(dia / 7));
+}
+
+function renderHomeScreen(){
+  const list = getComunidades();
+  const container = document.getElementById('community-list');
+  if(list.length === 0){
+    container.innerHTML = '<div class="empty-state">Todavía no tienes comunidades creadas.<br>Crea la primera para empezar tu ciclo de 28 días.</div>';
+    return;
+  }
+  container.innerHTML = list.map(c=>{
+    const dia = calcularDiaCiclo(c.fechaInicio);
+    return `
+    <div class="community-card" onclick="abrirComunidad('${c.id}')">
+      <div class="community-card-info">
+        <div class="community-card-name">${c.nombre}</div>
+        <div class="community-card-meta">
+          <span class="community-card-pais">${c.pais}</span>
+          Desde ${formatearFecha(c.fechaInicio)}
+        </div>
+      </div>
+      <div class="community-card-day">Día ${dia}/28</div>
+      <button class="community-card-delete" onclick="event.stopPropagation();eliminarComunidad('${c.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function formatearFecha(fechaStr){
+  const d = new Date(fechaStr + 'T00:00:00');
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${d.getDate()} ${meses[d.getMonth()]}`;
+}
+
+function showCreateForm(){
+  document.getElementById('create-form').style.display = 'block';
+  const hoy = new Date();
+  const yyyy = hoy.getFullYear();
+  const mm = String(hoy.getMonth()+1).padStart(2,'0');
+  const dd = String(hoy.getDate()).padStart(2,'0');
+  document.getElementById('input-fecha').value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('input-nombre').focus();
+}
+
+function hideCreateForm(){
+  document.getElementById('create-form').style.display = 'none';
+  document.getElementById('input-nombre').value = '';
+}
+
+function crearComunidad(){
+  const nombre = document.getElementById('input-nombre').value.trim();
+  const pais = document.getElementById('input-pais').value;
+  const fechaInicio = document.getElementById('input-fecha').value;
+  if(!nombre){ alert('Ponle un nombre a tu comunidad'); return; }
+  if(!fechaInicio){ alert('Selecciona la fecha de inicio'); return; }
+  const list = getComunidades();
+  const id = 'c' + Date.now();
+  list.push({id, nombre, pais, fechaInicio});
+  saveComunidades(list);
+  hideCreateForm();
+  renderHomeScreen();
+}
+
+let comunidadAEliminar = null;
+
+function eliminarComunidad(id){
+  comunidadAEliminar = id;
+  document.getElementById('confirm-delete-modal').style.display = 'flex';
+}
+
+function cancelarEliminar(){
+  comunidadAEliminar = null;
+  document.getElementById('confirm-delete-modal').style.display = 'none';
+}
+
+function confirmarEliminar(){
+  if(!comunidadAEliminar) return;
+  let list = getComunidades();
+  list = list.filter(c=>c.id!==comunidadAEliminar);
+  saveComunidades(list);
+  comunidadAEliminar = null;
+  document.getElementById('confirm-delete-modal').style.display = 'none';
+  renderHomeScreen();
+}
+
+function abrirComunidad(id){
+  const list = getComunidades();
+  const c = list.find(x=>x.id===id);
+  if(!c) return;
+  currentCommunityId = id;
+  const dia = calcularDiaCiclo(c.fechaInicio);
+  currentDay = dia;
+  currentWeek = calcularSemanaDeDia(dia);
+  currentPostIndex = null;
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('calendar-screen').style.display = 'block';
+  renderCommunityBanner(c, dia);
+  renderAll();
+}
+
+function renderCommunityBanner(c, dia){
+  document.getElementById('community-banner').innerHTML = `
+    <div>
+      <div class="community-banner-name">${c.nombre}</div>
+      <div class="community-banner-meta">${c.pais} · Desde ${formatearFecha(c.fechaInicio)}</div>
+    </div>
+    <div class="community-banner-day">Día ${dia} de 28</div>
+  `;
+}
+
+function volverAInicio(){
+  document.getElementById('calendar-screen').style.display = 'none';
+  document.getElementById('home-screen').style.display = 'block';
+  currentCommunityId = null;
+  renderHomeScreen();
+}
+
+let currentWeek = 1;
+let currentDay = 1;
+let currentPostIndex = null;
+
+function renderWeekNav(){
+  const nav = document.getElementById('week-nav');
+  nav.innerHTML = '';
+  SEMANAS.forEach(s=>{
+    const btn = document.createElement('div');
+    btn.className = 'week-btn' + (s.num===currentWeek?' active':'');
+    btn.textContent = s.nombre;
+    btn.onclick = ()=>{ currentWeek = s.num; currentDay = s.dias[0].d; currentPostIndex = null; renderAll(); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderDayNav(){
+  const semana = SEMANAS.find(s=>s.num===currentWeek);
+  let html = '<div class="day-nav">';
+  semana.dias.forEach(d=>{
+    let cls = 'dnav';
+    if(d.d===currentDay) cls += ' active';
+    if(d.tipo==='cta') cls += ' is-cta';
+    else if(d.tipo==='seg') cls += ' is-seg';
+    const lbl = d.tipo==='cta' ? 'CTA' : d.tipo==='seg' ? 'Seg.' : (d.pin ? 'Fijo' : 'Edu.');
+    html += `<div class="${cls}" onclick="setDay(${d.d})"><span class="dnav-num">${d.d}</span><span class="dnav-lbl">${lbl}</span></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function setDay(d){
+  currentDay = d;
+  currentPostIndex = null;
+  renderAll();
+}
+
+function renderDayContent(){
+  const semana = SEMANAS.find(s=>s.num===currentWeek);
+  const day = semana.dias.find(d=>d.d===currentDay);
+  if(!day) return '';
+
+  const tagsHtml = day.tags.map(t=>{
+    let cls = 'tag-edu';
+    if(t==='Se fija') cls = 'tag-pin';
+    else if(day.tipo==='cta') cls = 'tag-cta';
+    else if(day.tipo==='seg') cls = 'tag-seg';
+    return `<span class="tag ${cls}">${t}</span>`;
+  }).join('');
+
+  const formatoHtml = day.formato.map(f=>`<span class="formato-pill">${f}</span>`).join('');
+
+  const postsList = day.posts||day.msgs||[];
+  const postKey = getPostKey(day.d, currentPostIndex);
+  const postDoneKeys = postsList.map((m,i)=>getPostKey(day.d,i));
+
+  const postButtonsHtml = postsList.map((m,i)=>{
+    const isOpen = currentPostIndex===i;
+    const isDone = localStorage.getItem(getPostKey(day.d,i))==='1';
+    return `
+    <button class="post-toggle-btn ${isOpen?'open':''} ${isDone?'done':''}" onclick="togglePost(${day.d},${i})">
+      <span class="post-toggle-check ${isDone?'on':''}">${isDone?'✓':''}</span>
+      <span class="post-toggle-info">
+        <span class="post-toggle-hora">${m.hora||('Post '+(i+1))}</span>
+        <span class="post-toggle-label">${m.label}</span>
+      </span>
+      <span class="post-toggle-arrow">${isOpen?'▲':'▼'}</span>
+    </button>
+    ${isOpen?renderPostDetail(day,m,i):''}
+  `;}).join('');
+
+  let ctaHtml = '';
+  if(day.tipo==='cta' && day.cta){
+    ctaHtml = `
+    <div class="cta-card">
+      <div class="canal-badge canal-dm">💬 DM 1 a 1 — solo esa persona lo ve</div>
+      <div class="cta-top">
+        <div class="cta-icon">⚡</div>
+        <div>
+          <div class="cta-top-title">CTA 1 — Para quien quiere el producto</div>
+          <div class="cta-top-sub">DM personalizado de venta</div>
+        </div>
+      </div>
+      <div class="msg-label">${day.cta.label}</div>
+      <div class="cta-msg-box" id="cta-mb-${day.d}">${day.cta.txt}</div>
+      <button class="cta-copy-btn" id="cta-cb-${day.d}" onclick="copyTxt('cta-mb-${day.d}','cta-cb-${day.d}','Copiar DM')">📋 Copiar DM</button>
+      ${day.cta2 ? `
+      <div class="cta-divider2"></div>
+      <div class="canal-badge canal-dm">💬 DM 1 a 1 — solo esa persona lo ve</div>
+      <div class="cta-top">
+        <div class="cta-icon">🎯</div>
+        <div>
+          <div class="cta-top-title">CTA 2 — Para quien quiere conocer el negocio</div>
+          <div class="cta-top-sub">DM personalizado de invitación</div>
+        </div>
+      </div>
+      <div class="msg-label">${day.cta2.label}</div>
+      <div class="cta-msg-box" id="cta2-mb-${day.d}">${day.cta2.txt}</div>
+      <button class="cta-copy-btn" id="cta2-cb-${day.d}" onclick="copyTxt('cta2-mb-${day.d}','cta2-cb-${day.d}','Copiar DM')">📋 Copiar DM</button>
+      ` : ''}
+      <div class="cta-nota">${day.instruccion}</div>
+    </div>`;
+  }
+
+  let segHtml = '';
+  if(day.seg && day.seg.length){
+    const segMsgs = day.seg.map((s,i)=>`
+      <div class="seg-msg-wrap">
+        <div class="canal-badge canal-dm">💬 DM 1 a 1 — solo esa persona lo ve</div>
+        <div class="seg-msg-lbl">${s.label}</div>
+        <div class="seg-msg-box" id="seg-mb-${day.d}-${i}">${s.txt}</div>
+        <button class="seg-copy-btn" id="seg-cb-${day.d}-${i}" onclick="copyTxt('seg-mb-${day.d}-${i}','seg-cb-${day.d}-${i}','Copiar')">📋 Copiar</button>
+      </div>
+    `).join('');
+    segHtml = `
+    <div class="seg-card">
+      <div class="seg-top">
+        <div class="seg-icon">↩</div>
+        <div class="seg-top-title">Mensajes de seguimiento 1a1</div>
+      </div>
+      ${segMsgs}
+    </div>`;
+  }
+
+  const tasksHtml = day.tasks.map((t,i)=>`
+    <li class="task-item">
+      <div class="chk" id="chk-${day.d}-${i}" onclick="toggleTask(${day.d},${i})"></div>
+      <span class="task-txt" id="task-${day.d}-${i}" onclick="toggleTask(${day.d},${i})">${t}</span>
+    </li>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="day-badge">Día ${day.d} de 28 · ${semana.nombre} · ${day.tipo==='cta'?'⚡ CTA':day.tipo==='seg'?'↩ Seguimiento':'📚 Educación'}</div>
+      <div class="aida-badge">${semana.cicloAida} · Producto: ${semana.producto}</div>
+      <div class="day-title">${day.title}</div>
+      <div class="day-objetivo">${day.objetivo}</div>
+      <div class="tags">${tagsHtml}</div>
+      <div class="formato-row">${formatoHtml}</div>
+      <div class="tip-box">
+        <div class="tip-lbl">Por qué funciona hoy</div>
+        <div class="tip-txt">${day.tip}</div>
+      </div>
+      <div class="divider"></div>
+      ${postsList.length ? `<div class="sec-lbl">Posts del día — toca uno para verlo</div><div class="post-toggle-list">${postButtonsHtml}</div>` : ''}
+      ${ctaHtml}
+      ${segHtml}
+      <div class="divider"></div>
+      <div class="sec-lbl">Tareas del día</div>
+      <ul class="tasks-list">${tasksHtml}</ul>
+    </div>
+  `;
+}
+
+function renderPostDetail(day, m, i){
+  const tienePlaceholder = /\[[^\]]+\]/.test(m.txt);
+  return `
+    <div class="post-detail">
+      ${m.esGuion?'<div class="canal-badge canal-guion">🎬 Guion de video — esto se dice en cámara, no se publica como texto</div>':'<div class="canal-badge canal-comunidad">📢 Comunidad — todos lo ven</div>'}
+      ${m.recurso?'<div class="recurso-nota"><span>🖼️ Saca la foto antes/después desde el centro de recursos — sección Testimonios</span><a href="https://gonzaloaguilasoza.github.io/mastermind-riman" target="_blank" class="recurso-btn">Clic acá →</a></div>':''}
+      ${tienePlaceholder?'<div class="placeholder-warn">⚠️ Completa lo que está entre [corchetes] antes de copiar y pegar</div>':''}
+      <div class="msg-box" id="mb-${day.d}-${i}">${m.txt}</div>
+      <div class="post-detail-actions">
+        ${m.esGuion?'':`<button class="copy-btn" id="cb-${day.d}-${i}" onclick="copyTxt('mb-${day.d}-${i}','cb-${day.d}-${i}','Copiar mensaje')">📋 Copiar mensaje</button>`}
+        <button class="post-done-btn" onclick="togglePostDone(${day.d},${i})">${localStorage.getItem(getPostKey(day.d,i))==='1'?'✓ Publicado':'Marcar como publicado'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function getPostKey(d,i){
+  return 'riman_post_' + (currentCommunityId||'default') + '_' + d + '_' + i;
+}
+
+function togglePost(d,i){
+  currentPostIndex = (currentPostIndex===i) ? null : i;
+  document.getElementById('week-content').innerHTML = renderDayNav() + renderDayContent();
+}
+
+function togglePostDone(d,i){
+  const key = getPostKey(d,i);
+  const current = localStorage.getItem(key)==='1';
+  localStorage.setItem(key, current?'0':'1');
+  document.getElementById('week-content').innerHTML = renderDayNav() + renderDayContent();
+}
+
+function renderAll(){
+  renderWeekNav();
+  const semana = SEMANAS.find(s=>s.num===currentWeek);
+  const content = document.getElementById('week-content');
+  content.innerHTML = renderDayNav() + renderDayContent();
+  loadTaskState();
+}
+
+function copyTxt(elId, btnId, label){
+  const el = document.getElementById(elId);
+  const btn = document.getElementById(btnId);
+  if(!el || !btn) return;
+  const text = el.innerText;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>showCopied(btn,label)).catch(()=>fallbackCopy(text,btn,label));
+  } else {
+    fallbackCopy(text,btn,label);
+  }
+}
+
+function fallbackCopy(text, btn, label){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showCopied(btn,label); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+function showCopied(btn, label){
+  btn.classList.add('copied');
+  btn.innerHTML = '✓ ¡Copiado!';
+  setTimeout(()=>{
+    btn.classList.remove('copied');
+    btn.innerHTML = '📋 ' + label;
+  }, 2000);
+}
+
+function getTaskKey(d,i){
+  return 'riman_task_' + (currentCommunityId||'default') + '_' + d + '_' + i;
+}
+
+function toggleTask(d,i){
+  const key = getTaskKey(d,i);
+  const current = localStorage.getItem(key) === '1';
+  localStorage.setItem(key, current ? '0' : '1');
+  loadTaskState();
+}
+
+function loadTaskState(){
+  const semana = SEMANAS.find(s=>s.num===currentWeek);
+  const day = semana.dias.find(d=>d.d===currentDay);
+  if(!day) return;
+  day.tasks.forEach((t,i)=>{
+    const key = getTaskKey(day.d,i);
+    const isDone = localStorage.getItem(key) === '1';
+    const chk = document.getElementById(`chk-${day.d}-${i}`);
+    const txt = document.getElementById(`task-${day.d}-${i}`);
+    if(chk){
+      chk.classList.toggle('on', isDone);
+      chk.innerHTML = isDone ? '✓' : '';
+    }
+    if(txt) txt.classList.toggle('done', isDone);
+  });
+}
+
+function detectarWebView(){
+  const ua = navigator.userAgent || '';
+  // WhatsApp, Instagram y Facebook usan WebViews que no siempre persisten bien los datos
+  const esWebViewConocido = /\bFBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  // Heuristica adicional para WebViews Android genericos (sin Chrome real)
+  const esAndroidWebViewGenerico = /Android/.test(ua) && /; wv\)/.test(ua);
+  return esWebViewConocido || esAndroidWebViewGenerico;
+}
+
+function mostrarAvisoWebViewSiCorresponde(){
+  if(!detectarWebView()) return;
+  if(sessionStorage.getItem('riman_aviso_webview_cerrado')==='1') return;
+  document.getElementById('webview-warning').style.display = 'flex';
+}
+
+function cerrarAvisoWebView(){
+  sessionStorage.setItem('riman_aviso_webview_cerrado', '1');
+  document.getElementById('webview-warning').style.display = 'none';
+}
+
+mostrarAvisoWebViewSiCorresponde();
+renderHomeScreen();
+</script>
+
+</body>
+</html>
